@@ -1,0 +1,45 @@
+name: Import analysis scripts
+
+on:
+  push:
+    paths:
+      - 'import/part08.txt'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Unpack analysis scripts
+        run: |
+          python3 - <<'PY'
+          import base64
+          import hashlib
+          import io
+          import pathlib
+          import tarfile
+
+          parts = sorted(pathlib.Path('import').glob('part*.txt'))
+          assert len(parts) == 8, f'Expected 8 archive parts; found {len(parts)}'
+          data = base64.b64decode(''.join(p.read_text().strip() for p in parts))
+          expected = '15b3897c19d5697be29ac8caa770c1dcd4215104ee8317723e592a093d044ee9'
+          assert hashlib.sha256(data).hexdigest() == expected, 'Archive checksum mismatch'
+          with tarfile.open(fileobj=io.BytesIO(data), mode='r:xz') as archive:
+              archive.extractall('.', filter='data')
+          files = sorted(pathlib.Path('scripts').glob('*.R'))
+          assert len(files) == 22, f'Expected 22 R scripts; found {len(files)}'
+          print(f'Unpacked {len(files)} R scripts')
+          PY
+      - name: Commit prepared source code
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts
+          git rm -r import .github/workflows/import.yml
+          git commit -m "Publish complete effort-pain R analysis and figure code"
+          git push
