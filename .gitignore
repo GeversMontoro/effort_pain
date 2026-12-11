@@ -1,0 +1,16 @@
+# Participant and derived datasets
+Combined Data/
+Processed Data/
+Normalized Data/
+Full_sample/Results/
+
+# Generated analysis output
+scripts/Results/
+scripts/Plots/
+
+# R and OS files
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+__MACOSX/
